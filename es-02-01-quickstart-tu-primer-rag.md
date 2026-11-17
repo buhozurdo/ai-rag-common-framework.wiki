@@ -2,8 +2,8 @@
 
 Bienvenido a la guía rápida de inicio de **AI RAG Common Framework**. En esta guía aprenderás los conceptos esenciales y construirás tu primer sistema de **RAG (Retrieval-Augmented Generation)** en minutos con código limpio y sin dependencias superfluas.
 
-> Si necesitas una guía detallada sobre opciones de instalación y variables de entorno, consulta [Instalación y Configuración](02-instalacion-configuracion-y-entornos.md).
-> Si deseas profundizar en la terminología y modelos mentales, consulta [Conceptos Clave y Glosario](04-conceptos-clave-glosario-y-modelos-mentales.md).
+> Si necesitas una guía detallada sobre opciones de instalación y variables de entorno, consulta [Instalación y Configuración](es-02-02-instalacion-configuracion-y-entornos).
+> Si deseas profundizar en la terminología y modelos mentales, consulta [Conceptos Clave y Glosario](es-02-04-conceptos-clave-glosario-y-modelos-mentales).
 
 ---
 

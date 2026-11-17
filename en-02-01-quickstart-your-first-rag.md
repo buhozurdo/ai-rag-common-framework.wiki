@@ -2,8 +2,8 @@
 
 Welcome to the quickstart guide for **AI RAG Common Framework**. In this guide, you will learn the essential mental models and build your first production-ready **RAG (Retrieval-Augmented Generation)** pipeline in minutes using clean, dependency-light code.
 
-> If you need detailed installation instructions and environment variables, see [Installation and Environments](02-installation-configuration-and-environments.md).
-> To dive deeper into core terminology and formulas, see [Key Concepts and Glossary](04-key-concepts-glossary-and-mental-models.md).
+> If you need detailed installation instructions and environment variables, see [Installation and Environments](en-02-02-installation-configuration-and-environments).
+> To dive deeper into core terminology and formulas, see [Key Concepts and Glossary](en-02-04-key-concepts-glossary-and-mental-models).
 
 ---
 

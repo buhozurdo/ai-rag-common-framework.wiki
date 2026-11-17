@@ -12,8 +12,8 @@ Select your preferred language to explore the complete documentation suite:
 
 | Language / Idioma | Home & Learning Paths | Master Index (Índice Completo) | API Cheat Sheet |
 | :--- | :--- | :--- | :--- |
-| **English** | [**English Wiki (en/README.md)**](en/README.md) | [**English Index (en/INDEX.md)**](en/INDEX.md) | [**API Cheat Sheet**](en/API-CHEATSHEET.md) |
-| **Español** | [**Wiki en Español (es/README.md)**](es/README.md) | [**Índice en Español (es/INDEX.md)**](es/INDEX.md) | [**Hoja de Referencia**](es/API-CHEATSHEET.md) |
+| **English** | [**English Wiki (en/README.md)**](en-Home) | [**English Index (en/INDEX.md)**](en-INDEX) | [**API Cheat Sheet**](en-API-CHEATSHEET) |
+| **Español** | [**Wiki en Español (es/README.md)**](es-Home) | [**Índice en Español (es/INDEX.md)**](es-INDEX) | [**Hoja de Referencia**](es-API-CHEATSHEET) |
 
 ---
 
@@ -89,15 +89,15 @@ flowchart LR
 ## Quick Links to Most Popular Articles
 
 - **English:**
-  - [Quickstart: Your First RAG in 15 Lines](en/02-getting-started/01-quickstart-your-first-rag.md)
-  - [FastAPI API Gateway and Routes](en/03-implementation-and-components/06-fastapi-api-gateway-and-routes.md)
-  - [Autonomous Agents and StateGraph](en/03-implementation-and-components/03-autonomous-agents-and-stategraph.md)
-  - [Production Incident Runbook](en/05-staff-engineer-guide-and-production/02-troubleshooting-and-production-runbook.md)
-  - [API Cheat Sheet](en/API-CHEATSHEET.md)
+  - [Quickstart: Your First RAG in 15 Lines](en-02-01-quickstart-your-first-rag)
+  - [FastAPI API Gateway and Routes](en-03-06-fastapi-api-gateway-and-routes)
+  - [Autonomous Agents and StateGraph](en-03-03-autonomous-agents-and-stategraph)
+  - [Production Incident Runbook](en-05-02-troubleshooting-and-production-runbook)
+  - [API Cheat Sheet](en-API-CHEATSHEET)
 
 - **Español:**
-  - [Quickstart: Tu Primer RAG en 15 Líneas](es/02-getting-started/01-quickstart-tu-primer-rag.md)
-  - [API Gateway con FastAPI y Rutas RAG](es/03-implementacion-y-componentes/06-api-gateway-fastapi-y-rutas.md)
-  - [Agentes Autónomos y StateGraph](es/03-implementacion-y-componentes/03-agentes-autonomos-y-stategraph.md)
-  - [Runbook de Producción y Troubleshooting](es/05-guia-staff-engineer-y-produccion/02-troubleshooting-y-runbook-de-errores.md)
-  - [Hoja de Referencia (API Cheat Sheet)](es/API-CHEATSHEET.md)
+  - [Quickstart: Tu Primer RAG en 15 Líneas](es-02-01-quickstart-tu-primer-rag)
+  - [API Gateway con FastAPI y Rutas RAG](es-03-06-api-gateway-fastapi-y-rutas)
+  - [Agentes Autónomos y StateGraph](es-03-03-agentes-autonomos-y-stategraph)
+  - [Runbook de Producción y Troubleshooting](es-05-02-troubleshooting-y-runbook-de-errores)
+  - [Hoja de Referencia (API Cheat Sheet)](es-API-CHEATSHEET)
