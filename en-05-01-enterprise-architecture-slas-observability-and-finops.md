@@ -12,18 +12,29 @@ Below is the **Target Latency Budget Breakdown (Target SLA p95 $\le$ 1,200ms)** 
 
 ```mermaid
 flowchart TD
-    Start["Inbound Request (T0 = 0 ms)"] --> S1["1. Guardrails & PII Sanitization<br/><b>15 ms</b> <i>(In-Process Regex & Heuristics)</i>"]
-    S1 --> S2["2. Semantic Cache Probe<br/><b>2 ms</b> <i>(In-Memory Cosine Similarity)</i>"]
-    S2 --> S3["3. Query Vector Embedding<br/><b>65 ms</b> <i>(Async API / Local ONNX)</i>"]
-    S3 --> S4["4. SQLite Hybrid Search<br/><b>25 ms</b> <i>(BM25 FTS5 + Dense Vector GEMV)</i>"]
-    S4 --> S5["5. Cross-Encoder Reranking<br/><b>80 ms</b> <i>(Stage-2 Transformer Attention)</i>"]
-    S5 --> S6["6. LLM Time to First Token (TTFT)<br/><b>350 ms</b> <i>(Provider Stream Initial Packet)</i>"]
-    S6 --> S7["7. Token Generation Stream<br/><b>600 ms</b> <i>(Streaming concurrently to client)</i>"]
-    
-    S7 --> Total["Total Accumulated Latency p95: <b>1,137 ms</b><br/><i>(Safely within target SLA of ≤ 1,200 ms)</i>"]
+    classDef startStyle fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef stepStyle fill:#eff6ff,stroke:#3b82f6,stroke-width:1.5px,color:#1e3a8a,rx:8px,ry:8px;
+    classDef cacheStyle fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#064e3b,rx:8px,ry:8px;
+    classDef llmStyle fill:#fdf4ff,stroke:#a855f7,stroke-width:1.5px,color:#581c87,rx:8px,ry:8px;
+    classDef totalStyle fill:#f0fdf4,stroke:#16a34a,stroke-width:2.5px,color:#14532d,rx:10px,ry:10px;
 
-    style S2 fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
-    style Total fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    Start["🚀 <b>Inbound Request Arrival</b><br/><small>T0 = 0 ms</small>"]:::startStyle
+    
+    Start --> S1["🛡️ <b>1. Guardrails & PII Sanitization</b><br/><small>Budget: <b>< 1 ms</b> (Fast-Path) / <b>15 ms</b> (Full scan) • In-Process</small>"]:::stepStyle
+    
+    S1 --> S2["⚡ <b>2. Semantic Cache Probe</b><br/><small>Budget: <b>< 0.005 ms</b> (Exact) / <b>1.5 ms</b> (Cosine) • In-Memory</small>"]:::cacheStyle
+    
+    S2 --> S3["📐 <b>3. Query Vector Embedding</b><br/><small>Budget: <b>65 ms</b> • Async Network API / Local ONNX</small>"]:::stepStyle
+    
+    S3 --> S4["💾 <b>4. SQLite Hybrid Search</b><br/><small>Budget: <b>25 ms</b> • BM25 FTS5 + BLAS GEMV Vector Search</small>"]:::stepStyle
+    
+    S4 --> S5["🎯 <b>5. Cross-Encoder Reranking</b><br/><small>Budget: <b>80 ms</b> • Deep Cross-Attention Transformer</small>"]:::stepStyle
+    
+    S5 --> S6["⏳ <b>6. LLM Time to First Token (TTFT)</b><br/><small>Budget: <b>350 ms</b> • Initial Streaming Chunk Packet</small>"]:::llmStyle
+    
+    S6 --> S7["🌊 <b>7. Token Generation Stream</b><br/><small>Budget: <b>600 ms</b> • Real-time SSE Concurrent Delivery</small>"]:::llmStyle
+    
+    S7 ==> Total["🏁 <b>Total Accumulated Latency (p95): ~1,137 ms</b><br/><small>✅ Safely within target Enterprise SLA of ≤ 1,200 ms</small>"]:::totalStyle
 ```
 
 > [!TIP]

@@ -73,12 +73,20 @@ En producción, depender de un solo proveedor de IA es una receta para el desast
 
 ```mermaid
 flowchart LR
-    Solicitud[Petición] --> Primary["Candidato 1: OpenAI (gpt-4o)"]
-    Primary -- "429 RateLimit o 500 Error" --> Fallback1["Candidato 2: Gemini (2.5-flash)"]
-    Fallback1 -- "Timeout / Error" --> Fallback2["Candidato 3: Ollama Local (Offline)"]
-    Primary -- Éxito --> Retorno[Respuesta OK]
-    Fallback1 -- Éxito --> Retorno
-    Fallback2 -- Éxito --> Retorno
+    classDef req fill:#f8fafc,stroke:#64748b,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef cand1 fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,color:#1e40af,rx:8px,ry:8px;
+    classDef cand2 fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46,rx:8px,ry:8px;
+    classDef cand3 fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#92400e,rx:8px,ry:8px;
+    classDef ok fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d,rx:8px,ry:8px;
+
+    Solicitud["📥 <b>Petición del Usuario</b>"]:::req --> Primary["🥇 <b>Primario: OpenAI</b><br/><small>gpt-4o-mini</small>"]:::cand1
+    Primary -->|"⚡ 200 OK"| Retorno["✅ <b>Respuesta Exitosa</b><br/><small>Retorno Inmediato</small>"]:::ok
+
+    Primary -.->|"HTTP 429 / 5xx"| Fallback1["🥈 <b>Fallback 1: Gemini</b><br/><small>gemini-2.5-flash</small>"]:::cand2
+    Fallback1 -->|"⚡ 200 OK"| Retorno
+
+    Fallback1 -.->|"Timeout / Error"| Fallback2["🥉 <b>Fallback 2: Ollama</b><br/><small>llama3.2 (Local/Offline)</small>"]:::cand3
+    Fallback2 -->|"⚡ 200 OK"| Retorno
 ```
 
 ### Implementación en Código:
@@ -148,11 +156,26 @@ El `SemanticCache` detecta que la similitud de los embeddings supera el umbral c
 
 ```mermaid
 flowchart TD
-    Prompt[Nuevo Prompt] --> Embed[Calcula Embedding del Prompt]
-    Embed --> Cosine{Similitud Coseno >= 0.92 con entradas previas?}
-    Cosine -- Sí --> CacheHit["CACHE HIT: Retorna respuesta de RAM (< 2ms, $0)"]
-    Cosine -- No --> LLMCall["CACHE MISS: Llamada al LLM Provider"]
-    LLMCall --> SaveCache["Guarda entrada en Cache con TTL y LRU Eviction"]
+    classDef startStyle fill:#f8fafc,stroke:#64748b,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef fastHit fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d,rx:8px,ry:8px;
+    classDef semHit fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#064e3b,rx:8px,ry:8px;
+    classDef checkStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:1.5px,color:#0369a1,rx:8px,ry:8px;
+    classDef missStyle fill:#fee2e2,stroke:#dc2626,stroke-width:1.5px,color:#7f1d1d,rx:8px,ry:8px;
+    classDef saveStyle fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#713f12,rx:8px,ry:8px;
+
+    Prompt["📥 <b>Consulta / Prompt Entrante</b>"]:::startStyle --> ExactCheck{"¿Coincidencia Exacta en _exact_index?"}:::checkStyle
+
+    ExactCheck -->|"⚡ SÍ (Exact Hit)"| ExactHit["🚀 <b>FAST-PATH HIT: Retorno Inmediato de RAM</b><br/><small>Latencia < 0.005 ms • $0.00 Coste (Sin cómputo de embedding)</small>"]:::fastHit
+
+    ExactCheck -->|"NO"| Embed["📐 <b>Calcular Embedding de la Consulta</b><br/><small>Codificación vectorial vía Embedder</small>"]:::checkStyle
+
+    Embed --> CosineCheck{"¿Similitud Coseno ≥ Umbral (ej. 0.92)?"}:::checkStyle
+
+    CosineCheck -->|"⚡ SÍ (Semantic Hit)"| SemanticHit["🎯 <b>SEMANTIC HIT: Retorno desde Memoria RAM</b><br/><small>Latencia < 1.5 ms • $0.00 Coste de LLM</small>"]:::semHit
+
+    CosineCheck -->|"NO (Cache Miss)"| LLMCall["☁️ <b>CACHE MISS: Llamada de Red al Proveedor LLM</b><br/><small>Latencia ~600-1200 ms • Coste estándar de tokens</small>"]:::missStyle
+
+    LLMCall --> SaveCache["💾 <b>Almacenar en SemanticCache</b><br/><small>Actualiza exact_index y espacio vectorial con LRU / TTL</small>"]:::saveStyle
 ```
 
 ### Configuración del Cache Semántico:

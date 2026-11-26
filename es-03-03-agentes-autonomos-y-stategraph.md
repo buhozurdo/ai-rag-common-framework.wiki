@@ -10,13 +10,24 @@ El agente `ReActAgent` implementa el ciclo clásico de razonamiento **Thought $\
 
 ```mermaid
 flowchart TD
-    UserPrompt["Objetivo del Usuario"] --> Loop["Bucle de Razonamiento ReAct"]
-    Loop --> Thought["1. Pensamiento: ¿Qué necesito averiguar o hacer?"]
-    Thought --> Action{"¿Necesita invocar una herramienta?"}
-    Action -- Sí --> ToolExec["2. Acción: Ejecuta Tool con argumentos validados"]
-    ToolExec --> Obs["3. Observación: Recibe el resultado de la herramienta"]
-    Obs --> Loop
-    Action -- No --> FinalAnswer["Respuesta Final Generada"]
+    classDef startStyle fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef loopStyle fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1e3a8a,rx:8px,ry:8px;
+    classDef toolStyle fill:#fdf4ff,stroke:#a855f7,stroke-width:1.5px,color:#581c87,rx:8px,ry:8px;
+    classDef finalStyle fill:#f0fdf4,stroke:#16a34a,stroke-width:2.5px,color:#14532d,rx:8px,ry:8px;
+
+    UserPrompt["🎯 <b>Objetivo del Usuario</b>"]:::startStyle --> Loop["🔄 <b>Bucle de Razonamiento ReAct</b><br/><small>Prompt + Herramientas + Búfer de Memoria</small>"]:::loopStyle
+    
+    Loop --> Thought["💭 <b>1. Pensamiento</b><br/><small>El LLM razona sobre el siguiente paso necesario</small>"]:::loopStyle
+    
+    Thought --> Action{"⚡ ¿Invocar Herramienta?"}:::loopStyle
+    
+    Action -->|"SÍ"| ToolExec["🛠️ <b>2. Ejecución de Acción</b><br/><small>Ejecuta tool con argumentos validados por Pydantic</small>"]:::toolStyle
+    
+    ToolExec --> Obs["👁️ <b>3. Observación</b><br/><small>Captura el resultado o mensaje de error</small>"]:::toolStyle
+    
+    Obs ==>|"Incorpora al Historial Conversacional"| Loop
+    
+    Action -->|"NO (Objetivo Cumplido)"| FinalAnswer["🏁 <b>Respuesta Final</b><br/><small>Respuesta sintetizada en lenguaje natural</small>"]:::finalStyle
 ```
 
 ### Ejemplo de Implementación con Herramientas:
@@ -56,16 +67,22 @@ Para tareas complejas, un solo agente con 50 herramientas se satura cognitivamen
 
 ```mermaid
 flowchart TD
-    Cliente["Petición Compleja"] --> Supervisor["AgentSupervisor (Orquestador Central)"]
-    Supervisor <--> Bus["AgentBus (Bus de Eventos y Estado Compartido)"]
-    
-    Supervisor --> Worker1["Agente Investigador (Tools: Búsqueda Web, RAG)"]
-    Supervisor --> Worker2["Agente Programador (Tools: Code Sandbox)"]
-    Supervisor --> Worker3["Agente Crítico (Auditoría de Calidad)"]
+    classDef clientStyle fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef supStyle fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1e3a8a,rx:8px,ry:8px;
+    classDef busStyle fill:#fdf4ff,stroke:#a855f7,stroke-width:2px,color:#581c87,rx:8px,ry:8px;
+    classDef workerStyle fill:#ecfdf5,stroke:#059669,stroke-width:1.5px,color:#064e3b,rx:8px,ry:8px;
 
-    Worker1 --> Bus
-    Worker2 --> Bus
-    Worker3 --> Bus
+    Cliente["🎯 <b>Objetivo Multi-Dominio Complejo</b>"]:::clientStyle ==> Supervisor["👑 <b>AgentSupervisor</b><br/><small>Orquestador Central y Delegador de Tareas</small>"]:::supStyle
+
+    Supervisor <===>|"Publicar / Escuchar Estado"| Bus["📡 <b>AgentBus</b><br/><small>Bus Compartido de Eventos, Memoria y Comunicación</small>"]:::busStyle
+    
+    Supervisor -->|"Delegar Investigación"| Worker1["🔍 <b>Agente Investigador</b><br/><small>Tools: Búsqueda Web, VectorStore, RAG</small>"]:::workerStyle
+    Supervisor -->|"Delegar Implementación"| Worker2["💻 <b>Agente Programador</b><br/><small>Tools: CodeInterpreter Sandbox</small>"]:::workerStyle
+    Supervisor -->|"Delegar Control de Calidad"| Worker3["🧪 <b>Agente Auditor</b><br/><small>Tools: Linter, Test Runner, Seguridad</small>"]:::workerStyle
+
+    Worker1 -.->|"Transmitir Progreso y Resultados"| Bus
+    Worker2 -.->|"Transmitir Progreso y Resultados"| Bus
+    Worker3 -.->|"Transmitir Progreso y Resultados"| Bus
 ```
 
 ### Implementación del Supervisor:

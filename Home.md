@@ -23,36 +23,47 @@ Select your preferred language to explore the complete documentation suite:
 
 ```mermaid
 flowchart TD
-    subgraph Clients ["1. Driving Clients (Inbound)"]
-        CLI["CLI Tooling (ai-rag repl, doctor, init)"]
-        FastAPI["FastAPI HTTP / SSE Gateway"]
-        MCPClient["Model Context Protocol (stdio / SSE)"]
+    %% Global Class Definitions
+    classDef clientStyle fill:#eff6ff,stroke:#2563eb,stroke-width:1.5px,color:#1e3a8a,rx:8px,ry:8px;
+    classDef secStyle fill:#fff1f2,stroke:#e11d48,stroke-width:1.5px,color:#881337,rx:8px,ry:8px;
+    classDef coreStyle fill:#ecfdf5,stroke:#059669,stroke-width:1.5px,color:#064e3b,rx:8px,ry:8px;
+    classDef infraStyle fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#78350f,rx:8px,ry:8px;
+
+    subgraph Clients ["  🌐 1. Driving Clients (Inbound Layer)  "]
+        CLI["💻 <b>CLI Tooling</b><br/><small>ai-rag repl • doctor • init</small>"]:::clientStyle
+        FastAPI["⚡ <b>FastAPI Gateway</b><br/><small>REST Endpoints & SSE Streaming</small>"]:::clientStyle
+        MCPClient["🔌 <b>Model Context Protocol</b><br/><small>stdio & SSE Client / Server</small>"]:::clientStyle
     end
 
-    subgraph Security ["2. Edge Security & Guardrails"]
-        Guard["PromptGuardrail (Jailbreaks & Injections)"]
-        PII["PIISanitizer (In-Flight PII Redaction)"]
-        SSRF["SSRF Mitigation (Cloud Metadata Defense)"]
+    subgraph Security ["  🛡️ 2. Edge Security & Guardrails Layer  "]
+        Guard["🛡️ <b>PromptGuardrail</b><br/><small>Jailbreak & Delimiter Breakout Defense</small>"]:::secStyle
+        PII["🔒 <b>PIISanitizer</b><br/><small>In-Flight PII Redaction & Luhn Check</small>"]:::secStyle
+        SSRF["🌐 <b>SSRF Firewall</b><br/><small>DNS Rebinding & Cloud Metadata Defense</small>"]:::secStyle
     end
 
-    subgraph CoreEngine ["3. Domain Core Engine"]
-        RAG["RAGEngine (Hybrid BM25 + Dense + RRF)"]
-        Agents["Autonomous Agents (ReAct & Supervisor)"]
-        StateGraph["StateGraph (Deterministic Workflows)"]
-        Memory["Dual Memory (Buffer + Semantic VectorMemory)"]
-        Cache["SemanticCache (< 2ms Sub-Millisecond Cosine)"]
+    subgraph CoreEngine ["  🧠 3. Domain Core Engine Layer  "]
+        RAG["🔍 <b>RAGEngine</b><br/><small>BM25 + Dense + RRF + Cross-Encoder</small>"]:::coreStyle
+        Agents["🤖 <b>Autonomous Agents</b><br/><small>ReAct Loops & Supervisor Teams</small>"]:::coreStyle
+        StateGraph["🔀 <b>StateGraph Workflows</b><br/><small>Deterministic Cyclic State Machines</small>"]:::coreStyle
+        Memory["🧠 <b>Dual Memory</b><br/><small>Sliding Buffer + Vector Memory</small>"]:::coreStyle
+        Cache["⚡ <b>SemanticCache</b><br/><small>O(1) Exact Fast-Path + Cosine Sim</small>"]:::coreStyle
     end
 
-    subgraph Infrastructure ["4. Driven Infrastructure & Adapters"]
-        Storage[("SQLiteVectorStore (FTS5 + BLAS GEMV)")]
-        LLMs["Unified LLM Engine (Gemini / OpenAI / Anthropic / Ollama)"]
-        Sandbox["CodeInterpreter (Isolated Subprocess Sandbox)"]
-        Telemetry["Observability (OpenTelemetry W3C + Prometheus)"]
+    subgraph Infrastructure ["  💾 4. Driven Infrastructure & Adapters  "]
+        Storage[("💾 <b>SQLiteVectorStore</b><br/><small>FTS5 Lexical + BLAS GEMV</small>")]:::infraStyle
+        LLMs["🧠 <b>Unified LLM Engine</b><br/><small>Gemini • OpenAI • Claude • Ollama</small>"]:::infraStyle
+        Sandbox["📦 <b>CodeInterpreter Sandbox</b><br/><small>Isolated Ephemeral Subprocess</small>"]:::infraStyle
+        Telemetry["📊 <b>Observability & FinOps</b><br/><small>TokenCostTracker • Prometheus • OTel</small>"]:::infraStyle
     end
 
-    Clients --> Security
-    Security --> CoreEngine
-    CoreEngine --> Infrastructure
+    Clients ==>|Inbound Requests| Security
+    Security ==>|Sanitized Inputs| CoreEngine
+    CoreEngine ==>|Operations & Storage| Infrastructure
+
+    style Clients fill:#f8fafc,stroke:#94a3b8,stroke-width:2px,stroke-dasharray: 4 4;
+    style Security fill:#fdf2f8,stroke:#f472b6,stroke-width:2px,stroke-dasharray: 4 4;
+    style CoreEngine fill:#f0fdf4,stroke:#4ade80,stroke-width:2px,stroke-dasharray: 4 4;
+    style Infrastructure fill:#fefce8,stroke:#facc15,stroke-width:2px,stroke-dasharray: 4 4;
 ```
 
 ---
@@ -61,17 +72,23 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    Home["Wiki Home"] --> GS["Getting Started"]
-    Home --> Arch["Architecture"]
-    Home --> Impl["Deep Dives"]
-    Home --> Recipes["Advanced Recipes"]
-    Home --> Staff["Staff & Production"]
+    classDef homeStyle fill:#f8fafc,stroke:#475569,stroke-width:2px,color:#0f172a,rx:8px,ry:8px;
+    classDef catStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:1.5px,color:#0369a1,rx:8px,ry:8px;
+    classDef itemStyle fill:#ffffff,stroke:#cbd5e1,stroke-width:1px,color:#334155,rx:6px,ry:6px;
 
-    GS --> G1["Quickstart (15 lines)<br/>Setup & .env<br/>CLI Guide<br/>Glossary & Mental Models"]
-    Arch --> A1["Philosophy & Trade-offs<br/>Design Patterns<br/>Data Lifecycle & WAL<br/>Multi-Agent Topologies"]
-    Impl --> I1["LLM Engine & Failover<br/>Hybrid Search & RRF<br/>Agents & StateGraph<br/>MCP 2.x Protocols<br/>FastAPI Gateway<br/>Multi-Tenancy & Namespaces"]
-    Recipes --> R1["Self-Healing Pipelines<br/>FinOps Cost Shields<br/>Deterministic Testing ($0)<br/>LangChain Migration"]
-    Staff --> S1["Latency Budgets (p95)<br/>TokenCostTracker<br/>Prometheus & OpenTelemetry<br/>RAG Triad Evals<br/>Incident Runbook"]
+    Home["🏛️ <b>Wiki Home</b><br/><small>Main Hub</small>"]:::homeStyle
+
+    Home --> GS["🚀 <b>Getting Started</b>"]:::catStyle
+    Home --> Arch["📐 <b>Architecture</b>"]:::catStyle
+    Home --> Impl["⚙️ <b>Deep Dives</b>"]:::catStyle
+    Home --> Recipes["🧪 <b>Recipes</b>"]:::catStyle
+    Home --> Staff["👔 <b>Staff & Production</b>"]:::catStyle
+
+    GS --> G1["• Quickstart in 15 Lines<br/>• Setup & .env Config<br/>• CLI Doctor & REPL<br/>• Mental Models & Glossary"]:::itemStyle
+    Arch --> A1["• Philosophy & Trade-offs<br/>• Clean RAG Design Patterns<br/>• Data Anatomy & WAL<br/>• Multi-Agent Topologies"]:::itemStyle
+    Impl --> I1["• LLM Resilience & Caching<br/>• Hybrid BM25 + Dense RRF<br/>• ReAct & StateGraph<br/>• MCP 2.x Client & Server<br/>• FastAPI Gateway & SSE<br/>• Namespaces & Multi-Tenancy"]:::itemStyle
+    Recipes --> R1["• Self-Healing Pipelines<br/>• FinOps Cost Shields<br/>• Deterministic Offline Tests<br/>• LangChain Migration"]:::itemStyle
+    Staff --> S1["• Latency Budgets (p95)<br/>• TokenCostTracker (O(1))<br/>• Prometheus & OpenTelemetry<br/>• RAG Triad Evaluations<br/>• Incident Triage Runbook"]:::itemStyle
 ```
 
 ---

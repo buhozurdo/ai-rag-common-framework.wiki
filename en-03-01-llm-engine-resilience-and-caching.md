@@ -73,12 +73,20 @@ In production, relying on a single provider causes outages during rate limits (H
 
 ```mermaid
 flowchart LR
-    Request[User Request] --> Primary["Candidate 1: OpenAI (gpt-4o)"]
-    Primary -- "429 RateLimit or 500 Error" --> Fallback1["Candidate 2: Gemini (2.5-flash)"]
-    Fallback1 -- "Timeout / Error" --> Fallback2["Candidate 3: Ollama Local (Offline)"]
-    Primary -- Success --> Return[200 OK Response]
-    Fallback1 -- Success --> Return
-    Fallback2 -- Success --> Return
+    classDef req fill:#f8fafc,stroke:#64748b,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef cand1 fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,color:#1e40af,rx:8px,ry:8px;
+    classDef cand2 fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46,rx:8px,ry:8px;
+    classDef cand3 fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#92400e,rx:8px,ry:8px;
+    classDef ok fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d,rx:8px,ry:8px;
+
+    Request["📥 <b>User Request</b>"]:::req --> Primary["🥇 <b>Primary: OpenAI</b><br/><small>gpt-4o-mini</small>"]:::cand1
+    Primary -->|"⚡ 200 OK"| Return["✅ <b>Successful Response</b><br/><small>Immediate Return</small>"]:::ok
+
+    Primary -.->|"HTTP 429 / 5xx"| Fallback1["🥈 <b>Fallback 1: Gemini</b><br/><small>gemini-2.5-flash</small>"]:::cand2
+    Fallback1 -->|"⚡ 200 OK"| Return
+
+    Fallback1 -.->|"Timeout / Error"| Fallback2["🥉 <b>Fallback 2: Ollama</b><br/><small>llama3.2 (Local/Offline)</small>"]:::cand3
+    Fallback2 -->|"⚡ 200 OK"| Return
 ```
 
 ### Implementation:
@@ -148,11 +156,26 @@ If one user asks:
 
 ```mermaid
 flowchart TD
-    Prompt[Inbound Prompt] --> Embed[Compute Prompt Embedding]
-    Embed --> Cosine{Cosine Similarity >= 0.92 with cached keys?}
-    Cosine -- Yes --> CacheHit["CACHE HIT: Return from RAM (< 2ms, $0)"]
-    Cosine -- No --> LLMCall["CACHE MISS: Call upstream LLM Provider"]
-    LLMCall --> SaveCache["Store in Cache with TTL & LRU eviction"]
+    classDef startStyle fill:#f8fafc,stroke:#64748b,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef fastHit fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d,rx:8px,ry:8px;
+    classDef semHit fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#064e3b,rx:8px,ry:8px;
+    classDef checkStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:1.5px,color:#0369a1,rx:8px,ry:8px;
+    classDef missStyle fill:#fee2e2,stroke:#dc2626,stroke-width:1.5px,color:#7f1d1d,rx:8px,ry:8px;
+    classDef saveStyle fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#713f12,rx:8px,ry:8px;
+
+    Prompt["📥 <b>Inbound Query / Prompt</b>"]:::startStyle --> ExactCheck{"Exact String Match in _exact_index?"}:::checkStyle
+
+    ExactCheck -->|"⚡ YES (Exact Hit)"| ExactHit["🚀 <b>FAST-PATH HIT: Return from RAM</b><br/><small>Latency < 0.005 ms • $0.00 Cost (Zero Embedding Overhead)</small>"]:::fastHit
+
+    ExactCheck -->|"NO"| Embed["📐 <b>Compute Query Embedding</b><br/><small>Vector Encoding via Embedder</small>"]:::checkStyle
+
+    Embed --> CosineCheck{"Cosine Similarity ≥ Threshold (e.g. 0.92)?"}:::checkStyle
+
+    CosineCheck -->|"⚡ YES (Semantic Hit)"| SemanticHit["🎯 <b>SEMANTIC HIT: Return from RAM</b><br/><small>Latency < 1.5 ms • $0.00 LLM Cost</small>"]:::semHit
+
+    CosineCheck -->|"NO (Cache Miss)"| LLMCall["☁️ <b>CACHE MISS: Upstream LLM Call</b><br/><small>Latency ~600-1200 ms • Standard Token Cost</small>"]:::missStyle
+
+    LLMCall --> SaveCache["💾 <b>Store in SemanticCache</b><br/><small>Exact Index + Vector Store with LRU / TTL</small>"]:::saveStyle
 ```
 
 ### Configuration:

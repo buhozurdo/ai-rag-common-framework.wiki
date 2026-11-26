@@ -10,13 +10,24 @@ The `common_framework.agents` package delivers robust primitives for building ev
 
 ```mermaid
 flowchart TD
-    UserPrompt["User Goal"] --> Loop["ReAct Reasoning Loop"]
-    Loop --> Thought["1. Thought: What information or action is needed?"]
-    Thought --> Action{"Invoke external tool?"}
-    Action -- Yes --> ToolExec["2. Action: Run tool with validated arguments"]
-    ToolExec --> Obs["3. Observation: Capture execution result"]
-    Obs --> Loop
-    Action -- No --> FinalAnswer["Synthesized Final Answer"]
+    classDef startStyle fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef loopStyle fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1e3a8a,rx:8px,ry:8px;
+    classDef toolStyle fill:#fdf4ff,stroke:#a855f7,stroke-width:1.5px,color:#581c87,rx:8px,ry:8px;
+    classDef finalStyle fill:#f0fdf4,stroke:#16a34a,stroke-width:2.5px,color:#14532d,rx:8px,ry:8px;
+
+    UserPrompt["🎯 <b>User Goal / Task</b>"]:::startStyle --> Loop["🔄 <b>ReAct Reasoning Loop</b><br/><small>Prompt + Tools + Memory Buffer</small>"]:::loopStyle
+    
+    Loop --> Thought["💭 <b>1. Thought Step</b><br/><small>LLM reasons about next required step</small>"]:::loopStyle
+    
+    Thought --> Action{"⚡ Invoke Tool?"}:::loopStyle
+    
+    Action -->|"YES"| ToolExec["🛠️ <b>2. Action Execution</b><br/><small>Run tool with schema-validated JSON args</small>"]:::toolStyle
+    
+    ToolExec --> Obs["👁️ <b>3. Observation</b><br/><small>Capture execution output / error</small>"]:::toolStyle
+    
+    Obs ==>|"Append to Conversation History"| Loop
+    
+    Action -->|"NO (Goal Achieved)"| FinalAnswer["🏁 <b>Final Answer</b><br/><small>Synthesized natural language response</small>"]:::finalStyle
 ```
 
 ### Tool Definition and Execution:
@@ -55,16 +66,22 @@ For multi-domain workloads, a single agent with 50 tools experiences cognitive o
 
 ```mermaid
 flowchart TD
-    Client["Complex Goal"] --> Supervisor["AgentSupervisor (Central Orchestrator)"]
-    Supervisor <--> Bus["AgentBus (Shared Event & State Bus)"]
-    
-    Supervisor --> Worker1["Researcher Agent (Tools: Web, RAG)"]
-    Supervisor --> Worker2["Coder Agent (Tools: Sandbox)"]
-    Supervisor --> Worker3["Reviewer Agent (Quality Audit)"]
+    classDef clientStyle fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef supStyle fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1e3a8a,rx:8px,ry:8px;
+    classDef busStyle fill:#fdf4ff,stroke:#a855f7,stroke-width:2px,color:#581c87,rx:8px,ry:8px;
+    classDef workerStyle fill:#ecfdf5,stroke:#059669,stroke-width:1.5px,color:#064e3b,rx:8px,ry:8px;
 
-    Worker1 --> Bus
-    Worker2 --> Bus
-    Worker3 --> Bus
+    Client["🎯 <b>Complex Multi-Domain Task</b>"]:::clientStyle ==> Supervisor["👑 <b>AgentSupervisor</b><br/><small>Central Orchestrator & Task Delegator</small>"]:::supStyle
+
+    Supervisor <===>|"Publish / Subscribe State"| Bus["📡 <b>AgentBus</b><br/><small>Shared Event, Memory & Communication Bus</small>"]:::busStyle
+    
+    Supervisor -->|"Delegate Research"| Worker1["🔍 <b>Researcher Agent</b><br/><small>Tools: WebSearch, VectorStore, RAG</small>"]:::workerStyle
+    Supervisor -->|"Delegate Implementation"| Worker2["💻 <b>Coder Agent</b><br/><small>Tools: CodeInterpreter Sandbox</small>"]:::workerStyle
+    Supervisor -->|"Delegate Quality Gate"| Worker3["🧪 <b>Reviewer Agent</b><br/><small>Tools: Linter, Test Runner, Security Audit</small>"]:::workerStyle
+
+    Worker1 -.->|"Stream Progress & Results"| Bus
+    Worker2 -.->|"Stream Progress & Results"| Bus
+    Worker3 -.->|"Stream Progress & Results"| Bus
 ```
 
 ### Supervisor Implementation:

@@ -13,26 +13,35 @@ Pure dense vector search frequently fails in enterprise production when users qu
 
 ```mermaid
 flowchart TD
-    UserQuery["User Search Query"] --> Strategies{"Retrieval Strategy?"}
+    classDef inputStyle fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef stratStyle fill:#eff6ff,stroke:#2563eb,stroke-width:1.5px,color:#1e3a8a,rx:8px,ry:8px;
+    classDef searchStyle fill:#ecfdf5,stroke:#059669,stroke-width:1.5px,color:#064e3b,rx:8px,ry:8px;
+    classDef fusionStyle fill:#fdf4ff,stroke:#a855f7,stroke-width:2px,color:#581c87,rx:8px,ry:8px;
+    classDef rerankStyle fill:#fff1f2,stroke:#e11d48,stroke-width:2px,color:#881337,rx:8px,ry:8px;
+    classDef synthStyle fill:#f0fdf4,stroke:#16a34a,stroke-width:2.5px,color:#14532d,rx:8px,ry:8px;
+
+    UserQuery["🔍 <b>User Search Query</b>"]:::inputStyle --> Strategies{"🧭 Retrieval Strategy?"}:::stratStyle
     
-    Strategies -- "Multi-Query" --> MQ["Generates N query variations in parallel"]
-    Strategies -- "HyDE" --> HyDE["Generates hypothetical document via LLM"]
-    Strategies -- "Direct" --> QueryDirect["Original Query String"]
+    Strategies -->|"Multi-Query Expansion"| MQ["🔀 <b>Multi-Query</b><br/><small>Parallel query variations via LLM</small>"]:::stratStyle
+    Strategies -->|"Hypothetical Document"| HyDE["📄 <b>HyDE</b><br/><small>Hypothetical answer embedding</small>"]:::stratStyle
+    Strategies -->|"Direct Search"| QueryDirect["🎯 <b>Standard Query</b><br/><small>Direct string pass-through</small>"]:::stratStyle
 
-    MQ & HyDE & QueryDirect --> RetrievalBus["Hybrid Retrieval Engine"]
+    MQ & HyDE & QueryDirect ==> RetrievalBus["⚡ <b>Hybrid Retrieval Bus</b>"]:::stratStyle
 
-    subgraph HybridSearch ["Parallel Hybrid Search"]
-        RetrievalBus --> SparseBM25["1. Lexical Search: Okapi BM25 / FTS5 (Exact keywords)"]
-        RetrievalBus --> DenseVector["2. Dense Search: Cosine Similarity (Semantic meaning)"]
+    subgraph HybridSearch ["  Parallel First-Stage Search  "]
+        RetrievalBus --> SparseBM25["📚 <b>Okapi BM25 / FTS5</b><br/><small>Lexical exact term matches & acronyms</small>"]:::searchStyle
+        RetrievalBus --> DenseVector["📐 <b>Dense Vector Search</b><br/><small>Cosine similarity with BLAS GEMV acceleration</small>"]:::searchStyle
     end
 
-    SparseBM25 --> RRF["Reciprocal Rank Fusion (RRF)"]
+    SparseBM25 --> RRF["⚖️ <b>Reciprocal Rank Fusion (RRF)</b><br/><small>Score normalization & reciprocal ranking</small>"]:::fusionStyle
     DenseVector --> RRF
 
-    RRF --> TopK["Top-K Fused Candidates (e.g., 25 docs)"]
-    TopK --> Reranker["Stage 2: Cross-Encoder Reranker (Deep cross-attention)"]
-    Reranker --> FinalContext["Top-N Final Context Documents (e.g., 4 docs)"]
-    FinalContext --> LLM["LLM Synthesis (RAG Answer Generation)"]
+    RRF ==>|"Preserved Candidate Pool (Pool ≥ 20 Docs)"| Reranker["🎯 <b>Stage 2: Cross-Encoder Reranker</b><br/><small>Full cross-attention scoring (query ↔ passage)</small>"]:::rerankStyle
+    
+    Reranker ==>|"Top-K Final Passages (e.g. 4 Docs)"| FinalContext["📋 <b>Context Assembly</b><br/><small>Deduplicated & XML formatted</small>"]:::synthStyle
+    FinalContext ==> LLM["🧠 <b>LLM Generation</b><br/><small>Grounded answer synthesis</small>"]:::synthStyle
+
+    style HybridSearch fill:#f0fdf4,stroke:#86efac,stroke-width:1.5px,stroke-dasharray: 4 4;
 ```
 
 ---

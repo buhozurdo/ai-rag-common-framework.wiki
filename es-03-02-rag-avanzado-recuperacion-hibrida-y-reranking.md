@@ -13,26 +13,35 @@ Una búsqueda vectorial pura por similitud coseno falla con frecuencia en produc
 
 ```mermaid
 flowchart TD
-    UserQuery["Consulta del Usuario"] --> Strategies{"¿Estrategia Avanzada?"}
+    classDef inputStyle fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef stratStyle fill:#eff6ff,stroke:#2563eb,stroke-width:1.5px,color:#1e3a8a,rx:8px,ry:8px;
+    classDef searchStyle fill:#ecfdf5,stroke:#059669,stroke-width:1.5px,color:#064e3b,rx:8px,ry:8px;
+    classDef fusionStyle fill:#fdf4ff,stroke:#a855f7,stroke-width:2px,color:#581c87,rx:8px,ry:8px;
+    classDef rerankStyle fill:#fff1f2,stroke:#e11d48,stroke-width:2px,color:#881337,rx:8px,ry:8px;
+    classDef synthStyle fill:#f0fdf4,stroke:#16a34a,stroke-width:2.5px,color:#14532d,rx:8px,ry:8px;
+
+    UserQuery["🔍 <b>Consulta del Usuario</b>"]:::inputStyle --> Strategies{"🧭 ¿Estrategia de Retrieval?"}:::stratStyle
     
-    Strategies -- "Multi-Query" --> MQ["Genera N variantes de la consulta en paralelo"]
-    Strategies -- "HyDE" --> HyDE["Genera documento hipotético con LLM"]
-    Strategies -- "Directa" --> QueryDirect["Consulta Original"]
+    Strategies -->|"Expansión Multi-Query"| MQ["🔀 <b>Multi-Query</b><br/><small>Variantes paralelas generadas por LLM</small>"]:::stratStyle
+    Strategies -->|"Documento Hipotético"| HyDE["📄 <b>HyDE</b><br/><small>Embedding de respuesta hipotética</small>"]:::stratStyle
+    Strategies -->|"Búsqueda Directa"| QueryDirect["🎯 <b>Consulta Estándar</b><br/><small>Paso directo de la consulta original</small>"]:::stratStyle
 
-    MQ & HyDE & QueryDirect --> RetrievalBus["Motor de Recuperación Híbrida"]
+    MQ & HyDE & QueryDirect ==> RetrievalBus["⚡ <b>Bus de Recuperación Híbrida</b>"]:::stratStyle
 
-    subgraph HybridSearch ["Búsqueda Híbrida Paralela"]
-        RetrievalBus --> SparseBM25["1. Búsqueda Léxica: Okapi BM25 / FTS5 (Términos exactos)"]
-        RetrievalBus --> DenseVector["2. Búsqueda Densa: Similitud Coseno (Significado semántico)"]
+    subgraph HybridSearch ["  Primera Etapa: Búsqueda Híbrida Paralela  "]
+        RetrievalBus --> SparseBM25["📚 <b>Okapi BM25 / FTS5</b><br/><small>Términos exactos, acrónimos e identificadores</small>"]:::searchStyle
+        RetrievalBus --> DenseVector["📐 <b>Búsqueda Vectorial Densa</b><br/><small>Similitud coseno con aceleración BLAS GEMV</small>"]:::searchStyle
     end
 
-    SparseBM25 --> RRF["Fusión Recíproca de Rangos (RRF)"]
+    SparseBM25 --> RRF["⚖️ <b>Fusión Recíproca de Rangos (RRF)</b><br/><small>Normalización y combinación de scores</small>"]:::fusionStyle
     DenseVector --> RRF
 
-    RRF --> TopK["Top-K Candidatos Fusionados (ej. 25 docs)"]
-    TopK --> Reranker["Stage 2: Cross-Encoder Reranker (Atención cruzada profunda)"]
-    Reranker --> FinalContext["Top-N Documentos Finales Relevantes (ej. 4 docs)"]
-    FinalContext --> LLM["LLM Synthesis (Generación RAG)"]
+    RRF ==>|"Pool de Candidatos Preservado (≥ 20 Docs)"| Reranker["🎯 <b>Segunda Etapa: Cross-Encoder Reranker</b><br/><small>Scoring con atención cruzada completa (query ↔ pasaje)</small>"]:::rerankStyle
+    
+    Reranker ==>|"Top-K Pasajes Finales (ej. 4 Docs)"| FinalContext["📋 <b>Ensamblador de Contexto</b><br/><small>Deduplicado y formateado en XML</small>"]:::synthStyle
+    FinalContext ==> LLM["🧠 <b>Síntesis LLM</b><br/><small>Generación final fundamentada</small>"]:::synthStyle
+
+    style HybridSearch fill:#f0fdf4,stroke:#86efac,stroke-width:1.5px,stroke-dasharray: 4 4;
 ```
 
 

@@ -12,18 +12,29 @@ A continuación se detalla la descomposición del **Presupuesto de Latencia Obje
 
 ```mermaid
 flowchart TD
-    Start["Petición Entrante (T0 = 0 ms)"] --> S1["1. Guardrails & PII Sanitization<br/><b>15 ms</b> <i>(In-Process Regex)</i>"]
-    S1 --> S2["2. Semantic Cache Probe<br/><b>2 ms</b> <i>(In-Memory Cosine)</i>"]
-    S2 --> S3["3. Query Embedding API<br/><b>65 ms</b> <i>(Async Provider / ONNX)</i>"]
-    S3 --> S4["4. SQLite Hybrid Search<br/><b>25 ms</b> <i>(BM25 FTS5 + BLAS GEMV)</i>"]
-    S4 --> S5["5. Cross-Encoder Reranking<br/><b>80 ms</b> <i>(Stage-2 Transformer Attention)</i>"]
-    S5 --> S6["6. LLM Time to First Token (TTFT)<br/><b>350 ms</b> <i>(Provider Stream Initial Packet)</i>"]
-    S6 --> S7["7. Token Generation Stream<br/><b>600 ms</b> <i>(Streaming concurrente hacia el cliente)</i>"]
-    
-    S7 --> Total["Latencia Acumulada Total p95: <b>1,137 ms</b><br/><i>(Cumple holgadamente el SLA objetivo de ≤ 1,200 ms)</i>"]
+    classDef startStyle fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a,rx:8px,ry:8px;
+    classDef stepStyle fill:#eff6ff,stroke:#3b82f6,stroke-width:1.5px,color:#1e3a8a,rx:8px,ry:8px;
+    classDef cacheStyle fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#064e3b,rx:8px,ry:8px;
+    classDef llmStyle fill:#fdf4ff,stroke:#a855f7,stroke-width:1.5px,color:#581c87,rx:8px,ry:8px;
+    classDef totalStyle fill:#f0fdf4,stroke:#16a34a,stroke-width:2.5px,color:#14532d,rx:10px,ry:10px;
 
-    style S2 fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
-    style Total fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    Start["🚀 <b>Llegada de la Petición</b><br/><small>T0 = 0 ms</small>"]:::startStyle
+    
+    Start --> S1["🛡️ <b>1. Guardrails y Sanitización PII</b><br/><small>Presupuesto: <b>< 1 ms</b> (Fast-Path) / <b>15 ms</b> (Escaneo completo)</small>"]:::stepStyle
+    
+    S1 --> S2["⚡ <b>2. Sondeo en SemanticCache</b><br/><small>Presupuesto: <b>< 0.005 ms</b> (Exacto) / <b>1.5 ms</b> (Coseno)</small>"]:::cacheStyle
+    
+    S2 --> S3["📐 <b>3. Generación de Vector Embedding</b><br/><small>Presupuesto: <b>65 ms</b> • API Asíncrona / Modelo ONNX local</small>"]:::stepStyle
+    
+    S3 --> S4["💾 <b>4. Búsqueda Híbrida en SQLite</b><br/><small>Presupuesto: <b>25 ms</b> • BM25 FTS5 + Vectores BLAS GEMV</small>"]:::stepStyle
+    
+    S4 --> S5["🎯 <b>5. Cross-Encoder Reranking</b><br/><small>Presupuesto: <b>80 ms</b> • Atención cruzada Transformer profunda</small>"]:::stepStyle
+    
+    S5 --> S6["⏳ <b>6. Tiempo al Primer Token (TTFT)</b><br/><small>Presupuesto: <b>350 ms</b> • Paquete inicial de streaming del LLM</small>"]:::llmStyle
+    
+    S6 --> S7["🌊 <b>7. Transmisión del Flujo de Tokens</b><br/><small>Presupuesto: <b>600 ms</b> • Streaming concurrente en tiempo real (SSE)</small>"]:::llmStyle
+    
+    S7 ==> Total["🏁 <b>Latencia Acumulada Total (p95): ~1,137 ms</b><br/><small>✅ Cumple holgadamente el SLA empresarial objetivo de ≤ 1,200 ms</small>"]:::totalStyle
 ```
 
 > [!TIP]
