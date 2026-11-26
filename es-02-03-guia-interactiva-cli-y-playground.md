@@ -62,7 +62,7 @@ ai-rag repl
 ### Ejemplo de Sesión en el REPL:
 
 ```text
-ai-rag repl (v0.19.1) - Type /help for options or /exit to quit.
+ai-rag repl (v0.19.10) - Type /help for options or /exit to quit.
 Active Provider: gemini (gemini-2.5-flash)
 
 > /ingest ./docs/manual_arquitectura.md

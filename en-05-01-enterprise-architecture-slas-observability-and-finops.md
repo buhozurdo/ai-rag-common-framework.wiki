@@ -39,6 +39,7 @@ Unmonitored token spend is an existential operational risk. `TokenCostTracker` a
 from common_framework import (
     TokenCostTracker,
     get_global_cost_tracker,
+    ModelPricing,
     LLMFactory,
     ChatMessage,
     Role
@@ -48,18 +49,16 @@ cost_tracker = get_global_cost_tracker()
 
 # Register custom model pricing if negotiated enterprise tiers apply
 cost_tracker.register_pricing(
-    provider="gemini",
-    model="gemini-2.5-flash",
-    prompt_price_per_1m=0.075,      # $0.075 per 1M input tokens
-    completion_price_per_1m=0.30    # $0.30 per 1M output tokens
+    "gemini-2.5-flash",
+    ModelPricing(input_cost_per_million=0.075, output_cost_per_million=0.30)
 )
 
-# Invocations automatically accumulate cost records
-summary = cost_tracker.get_summary()
+# Invocations automatically accumulate cost records; get_summary() returns cached totals in O(1)
+summary = await cost_tracker.get_summary()
 print("--- FINOPS REPORT ---")
-print(f"Total Spend:         ${summary.total_cost_usd:.6f} USD")
-print(f"Prompt Tokens:       {summary.total_prompt_tokens}")
-print(f"Completion Tokens:   {summary.total_completion_tokens}")
+print(f"Total Spend:         ${summary['total_cost_usd']:.6f} USD")
+print(f"Prompt Tokens:       {summary['total_prompt_tokens']}")
+print(f"Completion Tokens:   {summary['total_completion_tokens']}")
 ```
 
 ---

@@ -25,7 +25,7 @@ from common_framework import (
 | **`ChatMessage`** | `role: Role` (`USER`, `ASSISTANT`, `SYSTEM`), `content: str` | `msg = ChatMessage(role=Role.USER, content="Hello")` |
 | **`client.complete()`** | `messages: list[ChatMessage]`, `temperature: float`, `stream: bool = False` $\to$ `ChatResponse` | `res = await client.complete(messages)` |
 | **`client.complete_stream()`** | `messages: list[ChatMessage]` $\to$ `AsyncIterator[ChatStreamChunk]` | `async for chunk in client.complete_stream(msg): ...` |
-| **`client.complete_structured()`** | `messages: list[ChatMessage]`, `response_model: Type[BaseModel]` $\to$ `T` | `data = await client.complete_structured(msg, response_model=User)` |
+| **`client.structured_complete()`** | `messages: list[ChatMessage]`, `response_model: Type[BaseModel]` $\to$ `T` (alias: `complete_structured`) | `data = await client.structured_complete(msg, response_model=User)` |
 | **`SemanticCache`** | `embedding_provider`, `similarity_threshold: float = 0.92`, `ttl_seconds: int = 3600` | `cache = SemanticCache(embedder, similarity_threshold=0.92)` |
 | **`CachedLLMClient`** | `client: BaseLLMClient`, `cache: SemanticCache` | `cached_client = CachedLLMClient(client=llm, cache=cache)` |
 

@@ -52,8 +52,8 @@ async def extract():
         content="Customer support was lightning fast, but product pricing is too steep."
     )
     
-    # Inference with guaranteed structured output
-    result: SentimentAnalysis = await client.complete_structured(
+    # Inference with guaranteed structured output (client.structured_complete or client.complete_structured)
+    result: SentimentAnalysis = await client.structured_complete(
         messages=[msg],
         response_model=SentimentAnalysis
     )

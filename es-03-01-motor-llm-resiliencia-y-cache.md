@@ -52,8 +52,8 @@ async def extraer():
         content="El soporte al cliente fue veloz, pero el precio del producto es muy elevado."
     )
     
-    # Inferencia con structured output garantizado
-    resultado: AnalisisSentimiento = await client.complete_structured(
+    # Inferencia con structured output garantizado (client.structured_complete o client.complete_structured)
+    resultado: AnalisisSentimiento = await client.structured_complete(
         messages=[mensaje],
         response_model=AnalisisSentimiento
     )

@@ -39,6 +39,7 @@ El descontrol en el consumo de tokens es uno de los principales riesgos operativ
 from common_framework import (
     TokenCostTracker,
     get_global_cost_tracker,
+    ModelPricing,
     LLMFactory,
     ChatMessage,
     Role
@@ -49,18 +50,16 @@ cost_tracker = get_global_cost_tracker()
 
 # Configuramos precios de modelos personalizados si es necesario
 cost_tracker.register_pricing(
-    provider="gemini",
-    model="gemini-2.5-flash",
-    prompt_price_per_1m=0.075,      # $0.075 por millón de tokens de entrada
-    completion_price_per_1m=0.30    # $0.30 por millón de tokens de salida
+    "gemini-2.5-flash",
+    ModelPricing(input_cost_per_million=0.075, output_cost_per_million=0.30)
 )
 
-# Al realizar llamadas mediante clientes del framework, los costos se acumulan automáticamente:
-resumen = cost_tracker.get_summary()
+# Al realizar llamadas mediante clientes del framework, los costos se acumulan automáticamente; get_summary() retorna totales en O(1):
+resumen = await cost_tracker.get_summary()
 print(" REPORTE FINOPS ")
-print(f"Total gastado: ${resumen.total_cost_usd:.6f} USD")
-print(f"Total tokens de entrada: {resumen.total_prompt_tokens}")
-print(f"Total tokens de salida: {resumen.total_completion_tokens}")
+print(f"Total gastado: ${resumen['total_cost_usd']:.6f} USD")
+print(f"Total tokens de entrada: {resumen['total_prompt_tokens']}")
+print(f"Total tokens de salida: {resumen['total_completion_tokens']}")
 ```
 
 
